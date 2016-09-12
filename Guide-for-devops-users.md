@@ -2,7 +2,7 @@
 
 # Overview
 
-Kinesis Tee is like [Unix tee][https://en.wikipedia.org/wiki/Tee_%28command%29], but for Kinesis streams. Use it to:
+Kinesis Tee is like (Unix tee)[https://en.wikipedia.org/wiki/Tee_%28command%29], but for Kinesis streams. Use it to:
 
 1. Transform the format of a Kinesis stream
 2. Filter records from a Kinesis stream based on rules
