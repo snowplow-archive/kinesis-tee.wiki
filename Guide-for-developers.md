@@ -6,7 +6,7 @@ Kinesis-Tee is written in Scala, using SBT as a build tool. The released artifac
 
 ## Test deployments
 
-It's recommended currently that you upload the assembled jar manually using the AWS Lambda UI, and set up permissions for it [as in the setup guide](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#gordon-lambda-settings-2)
+It's recommended currently that you upload the assembled jar manually using the AWS Lambda UI, and set up permissions for it [as in the setup guide](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#gordon-lambda-settings-2).
 
 ### Transformation
 
