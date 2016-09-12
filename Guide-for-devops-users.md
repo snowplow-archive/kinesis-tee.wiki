@@ -12,10 +12,10 @@ Rules to apply to your Kinesis stream (e.g. for filtering) are written in JavaSc
 
 ## How it works
 
-Kinesis-Tee is an [AWS Lambda](http://docs.aws.amazon.com/lambda/latest/dg/welcome.html) that is triggered when events are received in your *source stream*. This stream is not managed by Kinesis-Tee and is expected
+ Kinesis Tee is an [AWS Lambda](http://docs.aws.amazon.com/lambda/latest/dg/welcome.html) that is triggered when events are received in your *source stream*. This stream is not managed by Kinesis Tee and is expected
 to exist already (and have traffic passing through it).
 
-When traffic in your source stream triggers Kinesis-Tee, it looks up a configuration file in DynamoDB (See: [Configuration](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#setting-up-the-dynamodb-configuration-table)) and uses it to determine the 
+When traffic in your source stream triggers Kinesis Tee, it looks up a configuration file in DynamoDB (See: [Configuration](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#setting-up-the-dynamodb-configuration-table)) and uses it to determine the 
 action to take. This configuration is a self-describing Avro configuration file containing:
 
 1. A single **sink stream** to write records to
@@ -35,10 +35,10 @@ function. See more in [Filtering](https://github.com/snowplow/kinesis-tee/wiki/G
 
 # Deployment Overview
 
-Kinesis-Tee uses [Gordon](https://github.com/jorgebastida/gordon) for build and deployment, you can download the [Gordon](https://github.com/jorgebastida/gordon) project for Kinesis-Tee [here](http://XXX). You'll then need to complete the following steps to 
-get Kinesis-Tee connecting streams:
+ Kinesis Tee uses [Gordon](https://github.com/jorgebastida/gordon) for build and deployment, you can download the [Gordon](https://github.com/jorgebastida/gordon) project for Kinesis Tee [here](http://XXX). You'll then need to complete the following steps to 
+get Kinesis Tee connecting streams:
 
-## Download and unzip Kinesis-Tee zip
+## Download and unzip Kinesis Tee zip
 
 ```{bash}
 $ wget XXX
@@ -56,7 +56,7 @@ $ pip install gordon
 
 More information on installing [Gordon](https://github.com/jorgebastida/gordon) is [available here](https://gordon.readthedocs.io/en/latest/installation.html).
 
-## Set up your source streams & Kinesis-Tee code staging bucket
+## Set up your source streams & Kinesis Tee code staging bucket
 
 ```
 (1) ./kinesis-tee/settings.yml
@@ -65,12 +65,12 @@ More information on installing [Gordon](https://github.com/jorgebastida/gordon) 
 ./kinesis-tee/kinesis-tee-app/kinesis-tee-code/
 ```
 
-In the unzipped Kinesis-Tee folder you'll find a directory structure as above. The two `settings.yml` files (shown as `(1)` and `(2)`) are used to configure deploying Kinesis-Tee to AWS
+In the unzipped Kinesis Tee folder you'll find a directory structure as above. The two `settings.yml` files (shown as `(1)` and `(2)`) are used to configure deploying Kinesis Tee to AWS
 with Gordon.
 
 ### Gordon project settings `(1)`
 
-The first `(1)` is where we specify the *source stream* for use with Kinesis-Tee (and the bucket used to stage Kinesis-Tee in the upload process).
+The first `(1)` is where we specify the *source stream* for use with Kinesis Tee (and the bucket used to stage Kinesis Tee in the upload process).
 
 It looks like this:
 
@@ -93,22 +93,22 @@ kinesis:
 
 In here you'll need to change the `default-region` to be **the same region as the *source stream* you're looking to connect**. 
 
-The `code-bucket` field is used to upload Kinesis-Tee to AWS. It must be a unique name. [Gordon](https://github.com/jorgebastida/gordon) will create this bucket if it does not exist.
+The `code-bucket` field is used to upload Kinesis Tee to AWS. It must be a unique name. [Gordon](https://github.com/jorgebastida/gordon) will create this bucket if it does not exist.
 
 The last field we need to edit is the `stream` setting. This must be set to the **ARN** of the *source stream* you're using.
 
 Optionally, the fields `batch_size` and `starting_position` can be set. 
 
-The `batch_size` field controls how many records Kinesis-Tee will process at one time (and so how many records will be pushed
-to the *sink stream* in a batch). Increasing the batch size will increase latency between streams (for example, if the `batch size` was set to `1000`, Kinesis-Tee would attempt to wait for `1000` records
+The `batch_size` field controls how many records Kinesis Tee will process at one time (and so how many records will be pushed
+to the *sink stream* in a batch). Increasing the batch size will increase latency between streams (for example, if the `batch size` was set to `1000`, Kinesis Tee would attempt to wait for `1000` records
 to be pushed to the *source stream* before pushing to the *sink stream*. If the traffic count is low, this record batch size may not be achieved - see [here](http://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html) for more information on batch sizes and their effects).
 
-The `starting_position` configures at what point the *source stream* and *sink stream* will be connected. `LATEST` means that when Kinesis-Tee is uploaded, only the records passed into the *source stream*
+The `starting_position` configures at what point the *source stream* and *sink stream* will be connected. `LATEST` means that when Kinesis Tee is uploaded, only the records passed into the *source stream*
 after that time will be processed. `TRIM_HORIZON` means that all records still retained in the stream will be processed. This can be from some time ago, depending on the [stream retention period](http://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html).
 
 ### Gordon Lambda settings `(2)`
 
-The Lambda settings file is where details that pertain to the Kinesis-Tee Lambda are configured. It looks like this:
+The Lambda settings file is where details that pertain to the Kinesis Tee Lambda are configured. It looks like this:
 
 ```{yaml}
 lambdas:
@@ -153,18 +153,18 @@ lambdas:
             Effect: "Allow"
 ```
 
-The only field that's necessary to edit here is the `description` field. This field is used by Kinesis-Tee as a pointer to a DynamoDB table which contains the Kinesis-Tee (runtime) configuration, such as
+The only field that's necessary to edit here is the `description` field. This field is used by Kinesis Tee as a pointer to a DynamoDB table which contains the Kinesis Tee (runtime) configuration, such as
 transformations and filters.
 
-It's in the form `dynamodb:<AWS region>/<DynamoDB table name>`. The region can be your preferred region - it doesn't need to be the same as the Kinesis-Tee Lambda or the *source stream*. This table
+It's in the form `dynamodb:<AWS region>/<DynamoDB table name>`. The region can be your preferred region - it doesn't need to be the same as the Kinesis Tee Lambda or the *source stream*. This table
 is not automatically created, but we'll create it [here](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#setting-up-the-dynamodb-configuration-table).
 
-This file also gives you opportunity to configure permissions required by Kinesis-Tee. The default permissions are required for basic operation, 
+This file also gives you opportunity to configure permissions required by Kinesis Tee. The default permissions are required for basic operation, 
 but can be restricted by region/resource in the same way regular IAM permissions are if desired.
 
-### Uploading Kinesis-Tee
+### Uploading Kinesis Tee
 
-After you've edited the [Gordon](https://github.com/jorgebastida/gordon) configuration appropriately (see above), you can upload the Kinesis-Tee instance using the following:
+After you've edited the [Gordon](https://github.com/jorgebastida/gordon) configuration appropriately (see above), you can upload the Kinesis Tee instance using the following:
 
 ```{bash}
 $ gordon build
@@ -179,10 +179,10 @@ After the apply step, you'll be given the name/ARN that Gordon has given our new
 
 ### Setting up the DynamoDB configuration table
 
-In the above steps, we've configured and uploaded our Lambda. This step lets us specify how Kinesis-Tee operates at run-time - including where records are mirrored to, and any filtering/transformations that
+In the above steps, we've configured and uploaded our Lambda. This step lets us specify how Kinesis Tee operates at run-time - including where records are mirrored to, and any filtering/transformations that
 are required. 
 
-In the lambda description field, we gave a value like this `dynamodb:eu-west-1/tee-config-gordon`. This is where Kinesis-Tee will look for it's configuration. This table is expected to have the following record
+In the lambda description field, we gave a value like this `dynamodb:eu-west-1/tee-config-gordon`. This is where Kinesis Tee will look for it's configuration. This table is expected to have the following record
 in it - 
 
 | id                 | configuration            |
@@ -247,7 +247,7 @@ The target account will need both the `putRecord` and `putRecords` permissions o
 Both of the above examples use the "Snowplow to nested JSON" transformer. This converts Snowplow enriched events (TSV) into (nested) JSON using the [Snowplow Scala Analytics SDK](http://snowplowanalytics.com/blog/2016/03/23/snowplow-scala-analytics-sdk-0.1.0-released/). This enables use
 of a Snowplow enriched event stream with tools such as [Kinesis Analytics](http://docs.aws.amazon.com/kinesisanalytics/latest/dev/what-is.html).
 
-In order to use Kinesis-Tee as a pass-through (no filter/record changes) the following configuration can be used:
+In order to use Kinesis Tee as a pass-through (no filter/record changes) the following configuration can be used:
 
 ```{json}
 {
@@ -318,7 +318,7 @@ Filters are run **after** transformations, but a transformation is not required 
 
 # Going live
 
-Once you've deployed Kinesis-Tee using `gordon build` and `gordon apply`, Kinesis-Tee is running. Once you have created the DynamoDB table for the runtime configuration, with the correct record structure
+Once you've deployed Kinesis Tee using `gordon build` and `gordon apply`, Kinesis Tee is running. Once you have created the DynamoDB table for the runtime configuration, with the correct record structure
 Kinesis-Tee will start transmitting records to your *sink stream* immediately. Changes to the DynamoDB runtime configuration will take effect immediately, with no need to re-upload the lambda using `gordon apply`.
 
 # Cleaning up / teardown
