@@ -6,3 +6,8 @@ If you're looking to set up Kinesis-Tee to connect two Kinesis streams in the sa
 
 * **[GUIDE FOR DEVOPS USERS](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users)**
 
+# For developers
+
+If you want to contribute a feature to Kinesis-Tee, see here:
+
+* **[GUIDE FOR DEVELOPERS](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-developers)
