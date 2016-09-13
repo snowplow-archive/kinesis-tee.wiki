@@ -1,4 +1,12 @@
-Welcome to the Kinesis Tee wiki!
+# Overview
+
+Kinesis Tee is like [Unix tee](https://en.wikipedia.org/wiki/Tee_%28command%29), but for Kinesis streams. Use it to:
+
+1. Transform the format of a Kinesis stream
+2. Filter records from a Kinesis stream based on rules
+3. Write a Kinesis stream to another Kinesis stream
+
+Rules to apply to your Kinesis stream (e.g. for filtering) are written in JavaScript.
 
 # For devops users
 
