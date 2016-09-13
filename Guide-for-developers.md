@@ -20,8 +20,18 @@ JavaScript filter functions are executed using [Nashorn](http://www.oracle.com/t
 
 ### Vagrant
 
-Section to add.
+Assuming git, [Vagrant] [vagrant-install] and [VirtualBox] [virtualbox-install] installed:
+
+```bash
+ host$ git clone https://github.com/snowplow/kinesis-tee.git
+ host$ cd kinesis-tee
+ host$ vagrant up && vagrant ssh
+guest$ sbt test
+```
 
 ### Test deployments
 
 It's recommended currently that you upload the assembled jar manually using the AWS Lambda UI, and set up permissions for it [as in the setup guide](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#gordon-lambda-settings-2).
+
+[vagrant-install]: http://docs.vagrantup.com/v2/installation/index.html
+[virtualbox-install]: https://www.virtualbox.org/wiki/Downloads
