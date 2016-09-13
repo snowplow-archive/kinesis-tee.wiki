@@ -1,54 +1,39 @@
 # Kinesis Tee Setup
 
-# Overview
-
-Kinesis Tee is like [Unix tee](https://en.wikipedia.org/wiki/Tee_%28command%29), but for Kinesis streams. Use it to:
-
-1. Transform the format of a Kinesis stream
-2. Filter records from a Kinesis stream based on rules
-3. Write a Kinesis stream to another Kinesis stream
-
-Rules to apply to your Kinesis stream (e.g. for filtering) are written in JavaScript.
-
 ## How it works
 
- Kinesis Tee is an [AWS Lambda](http://docs.aws.amazon.com/lambda/latest/dg/welcome.html) that is triggered when events are received in your *source stream*. This stream is not managed by Kinesis Tee and is expected
+Kinesis Tee is an [AWS Lambda](http://docs.aws.amazon.com/lambda/latest/dg/welcome.html) that is triggered when events are received in your *source stream*. This stream is not managed by Kinesis Tee and is expected
 to exist already (and have traffic passing through it).
 
-When traffic in your source stream triggers Kinesis Tee, it looks up a configuration file in DynamoDB (See: [Configuration](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#setting-up-the-dynamodb-configuration-table)) and uses it to determine the 
-action to take. This configuration is a self-describing Avro configuration file containing:
+When traffic in your source stream triggers Kinesis Tee, it looks up a configuration file in DynamoDB (See: [Configuration](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#setting-up-the-dynamodb-configuration-table)) and uses it to determine the action to take. This configuration is a self-describing Avro configuration file containing:
 
 1. A single **sink stream** to write records to
 2. An optional **stream transformer** to convert the records to another supported format
 3. An optional **steam filter** to determine whether to write the records to the sink stream
 
-The core purpose of Kinesis Tee is to connect two Kinesis streams together. These streams can be in different regions, or located in different AWS billable accounts (and regions). 
+The core purpose of Kinesis Tee is to connect two Kinesis streams together. These streams can be in different regions, or located in different AWS billable accounts (and regions).
 
-Specifying only the *sink stream* in the configuration will result in the *sink stream* being a mirror of the *source stream*. Traffic will be passed through as-is, with no changes being made
-to the records.
+Specifying only the *sink stream* in the configuration will result in the *sink stream* being a mirror of the *source stream*. Traffic will be passed through as-is, with no changes being made to the records.
 
-The **stream transformer** section of the configuration gives you the ability to modify the records as they are passed from the *source stream* to the *sink stream*. Currently, only converting
-Snowplow Enriched Events (TSV format) to (nested) JSON is supported. This is done using the [Snowplow Scala Analytics SDK](http://snowplowanalytics.com/blog/2016/03/23/snowplow-scala-analytics-sdk-0.1.0-released/).
+The **stream transformer** section of the configuration gives you the ability to modify the records as they are passed from the *source stream* to the *sink stream*. Currently, only converting Snowplow Enriched Events (TSV format) to (nested) JSON is supported. This is done using the [Snowplow Scala Analytics SDK](http://snowplowanalytics.com/blog/2016/03/23/snowplow-scala-analytics-sdk-0.1.0-released/).
 
-The **stream filter** section of the configuration lets you discard records from the *source stream*, ensuring they are not published to the *sink stream*. This is controllable by you - using a JavaScript
-function. See more in [Filtering](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#filtering). 
+The **stream filter** section of the configuration lets you discard records from the *source stream*, ensuring they are not published to the *sink stream*. This is controllable by you - using a JavaScript function. See more in [Filtering](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#filtering). 
 
 # Deployment Overview
 
- Kinesis Tee uses [Gordon](https://github.com/jorgebastida/gordon) for build and deployment, you can download the [Gordon](https://github.com/jorgebastida/gordon) project for Kinesis Tee [here](http://XXX). You'll then need to complete the following steps to 
-get Kinesis Tee connecting streams:
+Kinesis Tee uses the [Gordon](https://github.com/jorgebastida/gordon) project. You'll then need to complete the following steps to get Kinesis Tee connecting streams:
 
 ## Download and unzip Kinesis Tee zip
 
 ```{bash}
-$ wget XXX
+$ wget https://dl.bintray.com/snowplow/snowplow-generic/kinesis_tee_0.1.0.zip
 $ unzip kinesis_tee_0.1.0.zip
 $ cd kinesis_tee_0.1.0/
 ```
 
-## Install [Gordon](https://github.com/jorgebastida/gordon)
+## Install Gordon
 
-Check out the [requirements for Gordon](https://gordon.readthedocs.io/en/latest/installation.html) here.
+Check out the [requirements for Gordon](https://gordon.readthedocs.io/en/latest/installation.html), then install using pip:
 
 ```{bash}
 $ pip install gordon
@@ -65,8 +50,7 @@ More information on installing [Gordon](https://github.com/jorgebastida/gordon) 
 ./kinesis-tee/kinesis-tee-app/kinesis-tee-code/
 ```
 
-In the unzipped Kinesis Tee folder you'll find a directory structure as above. The two `settings.yml` files (shown as `(1)` and `(2)`) are used to configure deploying Kinesis Tee to AWS
-with Gordon.
+In the unzipped Kinesis Tee folder you'll find a directory structure as above. The two `settings.yml` files (shown as `(1)` and `(2)`) are used to configure deploying Kinesis Tee to AWS with Gordon.
 
 ### Gordon project settings `(1)`
 
@@ -93,14 +77,13 @@ kinesis:
 
 In here you'll need to change the `default-region` to be **the same region as the *source stream* you're looking to connect**. 
 
-The `code-bucket` field is used to upload Kinesis Tee to AWS. It must be a unique name. [Gordon](https://github.com/jorgebastida/gordon) will create this bucket if it does not exist.
+The `code-bucket` field is used to upload Kinesis Tee to AWS. It must be a unique name. Gordon will create this bucket if it does not exist.
 
 The last field we need to edit is the `stream` setting. This must be set to the **ARN** of the *source stream* you're using.
 
 Optionally, the fields `batch_size` and `starting_position` can be set. 
 
-The `batch_size` field controls how many records Kinesis Tee will process at one time (and so how many records will be pushed
-to the *sink stream* in a batch). Increasing the batch size will increase latency between streams (for example, if the `batch size` was set to `1000`, Kinesis Tee would attempt to wait for `1000` records
+The `batch_size` field controls how many records Kinesis Tee will process at one time (and so how many records will be pushed to the *sink stream* in a batch). Increasing the batch size will increase latency between streams (for example, if the `batch size` was set to `1000`, Kinesis Tee would attempt to wait for `1000` records
 to be pushed to the *source stream* before pushing to the *sink stream*. If the traffic count is low, this record batch size may not be achieved - see [here](http://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html) for more information on batch sizes and their effects).
 
 The `starting_position` configures at what point the *source stream* and *sink stream* will be connected. `LATEST` means that when Kinesis Tee is uploaded, only the records passed into the *source stream*
@@ -153,14 +136,12 @@ lambdas:
             Effect: "Allow"
 ```
 
-The only field that's necessary to edit here is the `description` field. This field is used by Kinesis Tee as a pointer to a DynamoDB table which contains the Kinesis Tee (runtime) configuration, such as
-transformations and filters.
+The only field that's necessary to edit here is the `description` field. This field is used by Kinesis Tee as a pointer to a DynamoDB table which contains the Kinesis Tee runtime configuration.
 
 It's in the form `dynamodb:<AWS region>/<DynamoDB table name>`. The region can be your preferred region - it doesn't need to be the same as the Kinesis Tee Lambda or the *source stream*. This table
 is not automatically created, but we'll create it [here](https://github.com/snowplow/kinesis-tee/wiki/Guide-for-devops-users#setting-up-the-dynamodb-configuration-table).
 
-This file also gives you opportunity to configure permissions required by Kinesis Tee. The default permissions are required for basic operation, 
-but can be restricted by region/resource in the same way regular IAM permissions are if desired.
+This file also gives you opportunity to configure permissions required by Kinesis Tee. The default permissions are required for basic operation, but can be restricted by region/resource in the same way regular IAM permissions are if desired.
 
 ### Uploading Kinesis Tee
 
@@ -171,25 +152,22 @@ $ gordon build
 $ gordon apply
 ```
 
-NB. this *must* be done from the root of the [Gordon](https://github.com/jorgebastida/gordon) project (in our case this is under `kinesis-tee/` in the unzipped release).
-
-** insert gordon example output here **
+Nite: this *must* be done from the root of the [Gordon](https://github.com/jorgebastida/gordon) project (in our case this is under `kinesis-tee/` in the unzipped release).
 
 After the apply step, you'll be given the name/ARN that Gordon has given our new Lambda. Keep hold of it, we'll need it for our DynamoDB configuration.
 
 ### Setting up the DynamoDB configuration table
 
-In the above steps, we've configured and uploaded our Lambda. This step lets us specify how Kinesis Tee operates at run-time - including where records are mirrored to, and any filtering/transformations that
-are required. 
+In the above steps, we've configured and uploaded our Lambda. This step lets us specify how Kinesis Tee operates at run-time - including where records are mirrored to, and any filtering/transformations that are required. 
 
-In the lambda description field, we gave a value like this `dynamodb:eu-west-1/tee-config-gordon`. This is where Kinesis Tee will look for it's configuration. This table is expected to have the following record
-in it - 
+In the Lambda description field, we gave a value like this `dynamodb:eu-west-1/tee-config-gordon`. This is where Kinesis Tee will look for it's configuration. This table is expected to have the following record
+in it:
 
 | id                 | configuration            |
 |--------------------|--------------------------|
 | `<lambda name>`    | `<self describing AVRO>` |
 
-The `lambda name` (under the `id` column) is the name [Gordon](https://github.com/jorgebastida/gordon) gave our lambda in the above step. The self describing AVRO (under the `configuration` column) is the configration file that defines
+The `lambda name` (under the `id` column) is the name that [Gordon](https://github.com/jorgebastida/gordon) gave our lambda in the above step. The self describing Avro (under the `configuration` column) is the configration file that defines
 the *sink stream* and any *transformations* or *filters* that are needed.
 
 ```{json}
@@ -211,8 +189,7 @@ the *sink stream* and any *transformations* or *filters* that are needed.
 }
 ```
 
-The above example is a configuration which sets our *sink* (target stream) to `my-target-stream`. As the `targetAccount` is `null` KinesisTee will use **its own IAM permissions to write to the stream**. 
-It also requires the *sink stream* to be in the *same region as the lambda* (and so the *source stream*).
+The above example is a configuration which sets our *sink* (target stream) to `my-target-stream`. As the `targetAccount` is `null`, Kinesis Tee will use **its own IAM permissions to write to the stream**. It also requires the *sink stream* to be in the *same region as the lambda* (and so the *source stream*).
 
 In order to publish to a different region, or AWS account - you can specify the `target account` credentials as below:
 
@@ -247,10 +224,9 @@ The target account will need both the `putRecord` and `putRecords` permissions o
 
 #### Transformation
 
-Both of the above examples use the "Snowplow to nested JSON" transformer. This converts Snowplow enriched events (TSV) into (nested) JSON using the [Snowplow Scala Analytics SDK](http://snowplowanalytics.com/blog/2016/03/23/snowplow-scala-analytics-sdk-0.1.0-released/). This enables use
-of a Snowplow enriched event stream with tools such as [Kinesis Analytics](http://docs.aws.amazon.com/kinesisanalytics/latest/dev/what-is.html).
+Both of the above examples use the "Snowplow to nested JSON" transformer. This converts Snowplow enriched events (TSV) into (nested) JSON using the [Snowplow Scala Analytics SDK](http://snowplowanalytics.com/blog/2016/03/23/snowplow-scala-analytics-sdk-0.1.0-released/). If you are a Snowplow user, this lets you plug Snowplow enriched events into tools such as [Kinesis Analytics](http://docs.aws.amazon.com/kinesisanalytics/latest/dev/what-is.html).
 
-In order to use Kinesis Tee as a pass-through (no filter/record changes) the following configuration can be used:
+In order to use Kinesis Tee as a pass-through (no filter/record changes) to another account, the following configuration can be used:
 
 ```{json}
 {
@@ -278,10 +254,12 @@ Currently only the `SNOWPLOW_TO_NESTED_JSON` transformation, or `null` (no trans
 
 #### Filtering
 
-If the `filter` field is `null`, all records are passed from the *source stream* to the *sink stream* with any *transformation* applied. The `filter field can contain a JavaScript
+If the `filter` field is `null`, all records are passed from the *source stream* to the *sink stream* with any *transformation* applied. The `filter` field can contain a JavaScript
 function that checks each record, and passes through only those which meet your criteria. This can be used to extract only certain types of events, or remove known-bad data.
 
 Filters are always run **after** any transformations.
+
+Here is an example:
 
 ```{json}
 {
@@ -312,7 +290,7 @@ Filters are always run **after** any transformations.
 }
 ```
 
-The `javascript` field in the above configuration is where you'd need to put your [Base64 encoded](https://en.wikipedia.org/wiki/Base64) JavaScript function. This function must be called `filter`, and look as below:
+The `javascript` field in the above configuration is where you'd need to put your [Base64 encoded](https://en.wikipedia.org/wiki/Base64) JavaScript function. This function must be called `filter`, and look something like the below:
 
 ```{javascript}
 function filter(record) {
@@ -320,16 +298,17 @@ function filter(record) {
 }
 ```
 
-This filter will only send a record from the Kinesis source stream to the sink stream if the record is parseable as JSON, contains a customer object which contains a status field, and that status field is set to the value "VIP".
+This filter will only send a record from the Kinesis source stream to the sink stream if the record is parseable as JSON, contains a `customer` object which contains a `status` field, and that status field is set to the value "VIP".
 All other records will be silently discarded by Kinesis Tee.
 
 Filters are run **after** transformations, but a transformation is not required for a filter (if you're not using a Snowplow enriched event stream).
 
 # Going live
 
-Once you've deployed Kinesis Tee using `gordon build` and `gordon apply`, Kinesis Tee is running. Once you have created the DynamoDB table for the runtime configuration, with the correct record structure
-Kinesis-Tee will start transmitting records to your *sink stream* immediately. Changes to the DynamoDB runtime configuration will take effect immediately, with no need to re-upload the lambda using `gordon apply`.
+Once you've deployed Kinesis Tee using `gordon build` and `gordon apply`, Kinesis Tee is running. Once you have created the DynamoDB table for the runtime configuration, with the correct record structure Kinesis-Tee will start transmitting records to your *sink stream* immediately. Changes to the DynamoDB runtime configuration will take effect immediately, with no need to re-upload the lambda using `gordon apply`.
 
 # Cleaning up / teardown
 
-You can delete all assets created by Gordon using `gordon delete --confirm`. Note that this will not delete your DynamoDB table - you'll have to do this manually if required.
+You can delete all assets created by Gordon using `gordon delete --confirm`.
+
+Note that this will not delete your DynamoDB table - you'll have to do this manually if required.
