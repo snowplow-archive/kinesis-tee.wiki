@@ -194,7 +194,7 @@ the *sink stream* and any *transformations* or *filters* that are needed.
 
 ```{json}
 {
-  "schema": "iglu:com.snowplowanalytics.kinesistee.configuration",
+  "schema": "iglu:com.snowplowanalytics.kinesistee.config.Configuration",
   "data": {
     "name": "My Kinesis Tee example",
     "targetStream": {
@@ -218,23 +218,26 @@ In order to publish to a different region, or AWS account - you can specify the 
 
 ```{json}
 {
-  "name": "My Kinesis Tee example",
-  "targetStream": {
-    "name": "my-target-stream",
-    "targetAccount": {
-      "com.snowplowanalytics.kinesistee.config.TargetAccount": {
-        "awsAccessKey": "*",
-        "awsSecretAccessKey": "*",
-        "region": "eu-west-1"
+  "schema":"iglu:com.snowplowanalytics.kinesistee.config.Configuration",
+  "data":{
+    "name":"My Kinesis Tee example",
+    "targetStream":{
+      "name":"my-target-stream",
+      "targetAccount":{
+        "com.snowplowanalytics.kinesistee.config.TargetAccount":{
+          "awsAccessKey":"*",
+          "awsSecretAccessKey":"*",
+          "region":"eu-west-1"
+        }
       }
-    }
-  },
-  "transformer": {
-    "com.snowplowanalytics.kinesistee.config.Transformer": {
-      "builtIn": "SNOWPLOW_TO_NESTED_JSON"
-    }
-  },
-  "filter": null
+    },
+    "transformer":{
+      "com.snowplowanalytics.kinesistee.config.Transformer":{
+        "builtIn":"SNOWPLOW_TO_NESTED_JSON"
+      }
+    },
+    "filter":null
+  }
 }
 ```
 
@@ -251,19 +254,22 @@ In order to use Kinesis Tee as a pass-through (no filter/record changes) the fol
 
 ```{json}
 {
-  "name": "My Kinesis Tee example",
-  "targetStream": {
-    "name": "my-target-stream",
-    "targetAccount": {
-      "com.snowplowanalytics.kinesistee.config.TargetAccount": {
-        "awsAccessKey": "*",
-        "awsSecretAccessKey": "*",
-        "region": "eu-west-1"
+  "schema": "iglu:com.snowplowanalytics.kinesistee.config.Configuration",
+  "data": {
+    "name": "My Kinesis Tee example",
+    "targetStream": {
+      "name": "my-target-stream",
+      "targetAccount": {
+        "com.snowplowanalytics.kinesistee.config.TargetAccount": {
+          "awsAccessKey": "*",
+          "awsSecretAccessKey": "*",
+          "region": "eu-west-1"
+        }
       }
-    }
-  },
-  "transformer": null,
-  "filter": null
+    },
+    "transformer": null,
+    "filter": null
+  }
 }
 ```
 
@@ -279,25 +285,28 @@ Filters are always run **after** any transformations.
 
 ```{json}
 {
-  "name": "My Kinesis Tee example",
-  "targetStream": {
-    "name": "my-target-stream",
-    "targetAccount": {
-      "com.snowplowanalytics.kinesistee.config.TargetAccount": {
-        "awsAccessKey": "*",
-        "awsSecretAccessKey": "*",
-        "region": "eu-west-1"
+  "schema":"iglu:com.snowplowanalytics.kinesistee.config.Configuration",
+  "data":{
+    "name":"My Kinesis Tee example",
+    "targetStream":{
+      "name":"my-target-stream",
+      "targetAccount":{
+        "com.snowplowanalytics.kinesistee.config.TargetAccount":{
+          "awsAccessKey":"*",
+          "awsSecretAccessKey":"*",
+          "region":"eu-west-1"
+        }
       }
-    }
-  },
-  "transformer": {
-    "com.snowplowanalytics.kinesistee.config.Transformer": {
-      "builtIn": "SNOWPLOW_TO_NESTED_JSON"
-    }
-  },
-  "filter": {
-    "com.snowplowanalytics.kinesistee.config.Filter": {
-      "javascript": "<base 64 encoded function>"
+    },
+    "transformer":{
+      "com.snowplowanalytics.kinesistee.config.Transformer":{
+        "builtIn":"SNOWPLOW_TO_NESTED_JSON"
+      }
+    },
+    "filter":{
+      "com.snowplowanalytics.kinesistee.config.Filter":{
+        "javascript":"<base 64 encoded function>"
+      }
     }
   }
 }
