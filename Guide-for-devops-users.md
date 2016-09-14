@@ -152,7 +152,7 @@ $ gordon build
 $ gordon apply
 ```
 
-Nite: this *must* be done from the root of the [Gordon](https://github.com/jorgebastida/gordon) project (in our case this is under `kinesis-tee/` in the unzipped release).
+Note: this *must* be done from the root of the [Gordon](https://github.com/jorgebastida/gordon) project (in our case this is under `kinesis-tee/` in the unzipped release).
 
 After the apply step, you'll be given the name/ARN that Gordon has given our new Lambda. Keep hold of it, we'll need it for our DynamoDB configuration.
 
