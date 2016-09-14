@@ -172,7 +172,7 @@ the *sink stream* and any *transformations* or *filters* that are needed.
 
 ```{json}
 {
-  "schema": "iglu:com.snowplowanalytics.kinesistee.config.Configuration",
+  "schema": "iglu:com.snowplowanalytics.kinesistee.config/Configuration/avro/1-0-0",
   "data": {
     "name": "My Kinesis Tee example",
     "targetStream": {
@@ -195,7 +195,7 @@ In order to publish to a different region, or AWS account - you can specify the 
 
 ```{json}
 {
-  "schema":"iglu:com.snowplowanalytics.kinesistee.config.Configuration",
+  "schema":"iglu:com.snowplowanalytics.kinesistee.config/Configuration/avro/1-0-0",
   "data":{
     "name":"My Kinesis Tee example",
     "targetStream":{
@@ -230,7 +230,7 @@ In order to use Kinesis Tee as a pass-through (no filter/record changes) to anot
 
 ```{json}
 {
-  "schema": "iglu:com.snowplowanalytics.kinesistee.config.Configuration",
+  "schema": "iglu:com.snowplowanalytics.kinesistee.config/Configuration/avro/1-0-0",
   "data": {
     "name": "My Kinesis Tee example",
     "targetStream": {
@@ -263,7 +263,7 @@ Here is an example:
 
 ```{json}
 {
-  "schema":"iglu:com.snowplowanalytics.kinesistee.config.Configuration",
+  "schema":"iglu:com.snowplowanalytics.kinesistee.config/Configuration/avro/1-0-0",
   "data":{
     "name":"My Kinesis Tee example",
     "targetStream":{
