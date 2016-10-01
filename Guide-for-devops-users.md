@@ -21,7 +21,7 @@ The **stream filter** section of the configuration lets you discard records from
 
 # Deployment Overview
 
-Kinesis Tee uses the [Gordon](https://github.com/jorgebastida/gordon) project. You'll then need to complete the following steps to get Kinesis Tee connecting streams:
+Kinesis Tee uses the [Gordon](https://github.com/jorgebastida/gordon) project for deployment. You'll then need to complete the following steps to get Kinesis Tee connecting streams:
 
 ## Download and unzip Kinesis Tee zip
 
