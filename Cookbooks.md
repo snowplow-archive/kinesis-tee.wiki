@@ -1,6 +1,8 @@
 # Overview
-This document describes some common Kinesis-Tee recipes.
 
+This document describes some common Kinesis Tee recipes.
+
+This is for **version 0.2.0** of Kinesis Tee.
 
 ## Mirror Kinesis/Pass-Through stream
 
